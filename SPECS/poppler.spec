@@ -1,7 +1,7 @@
 Summary: PDF rendering library
 Name: poppler
 Version: 0.22.5
-Release: 2%{?dist}
+Release: 6%{?dist}
 License: (GPLv2 or GPLv3) and GPLv2+ and LGPLv2+ and MIT
 Group: Development/Libraries
 URL:     http://poppler.freedesktop.org/
@@ -12,6 +12,9 @@ Patch0:  poppler-0.22.5-CVE-2013-4473.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1024762
 Patch1:  poppler-0.22.5-CVE-2013-4474.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1053616
+Patch2:  poppler-0.22.5-rotated-words-selection.patch
 
 Requires: poppler-data >= 0.4.0
 BuildRequires: automake libtool
@@ -121,6 +124,7 @@ converting PDF files to a number of other formats.
 Summary: Demos for poppler
 Group: Applications/Text
 Requires: %{name}-glib%{?_isa} = %{version}-%{release}
+Requires: %{name}%{?_isa} = %{version}-%{release}
 
 %description demos
 %{summary}.
@@ -129,6 +133,7 @@ Requires: %{name}-glib%{?_isa} = %{version}-%{release}
 %setup -q
 %patch0 -p1 -b .CVE-2013-4473
 %patch1 -p1 -b .CVE-2013-4474
+%patch2 -p1 -b .rotated-word-selection
 
 iconv -f iso-8859-1 -t utf-8 < "utils/pdftohtml.1" > "utils/pdftohtml.1.utf8"
 mv "utils/pdftohtml.1.utf8" "utils/pdftohtml.1"
@@ -251,6 +256,20 @@ test "$(pkg-config --modversion poppler-splash)" = "%{version}"
 
 
 %changelog
+* Fri Feb 14 2014 Marek Kasik <mkasik@redhat.com> - 0.22.5-6
+- Add explicit requirement of poppler to poppler-demos (RPMDiff)
+- Related: #1053616
+
+* Fri Feb 14 2014 Marek Kasik <mkasik@redhat.com> - 0.22.5-5
+- Fix selection of words rotated by multiples of 90 degrees
+- Resolves: #1053616
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 0.22.5-4
+- Mass rebuild 2014-01-24
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 0.22.5-3
+- Mass rebuild 2013-12-27
+
 * Thu Oct 31 2013 Marek Kasik <mkasik@redhat.com> 0.22.5-2
 - Add poppler-0.22.5-CVE-2013-4473.patch
     (Limit length of output to pathName buffer)
