@@ -1,6 +1,22 @@
---- poppler-0.22.5/poppler/TextOutputDev.cc
-+++ poppler-0.22.5/poppler/TextOutputDev.cc
-@@ -171,6 +171,12 @@
+From 0ab1f29d4ce315b0fca260c0e0f3007024d00342 Mon Sep 17 00:00:00 2001
+From: Marek Kasik <mkasik@redhat.com>
+Date: Tue, 28 Jan 2014 15:13:24 +0100
+Subject: [PATCH] TextOutputDev: Respect orientation when selecting words
+
+Take rotation into account when visiting selection.
+This doesn't fix all problems (there are still problems
+on line and block levels).
+
+https://bugs.freedesktop.org/show_bug.cgi?id=16619
+---
+ poppler/TextOutputDev.cc | 193 ++++++++++++++++++++++++++++++++++++-----------
+ 1 file changed, 150 insertions(+), 43 deletions(-)
+
+diff --git a/poppler/TextOutputDev.cc b/poppler/TextOutputDev.cc
+index 7c2ca78..e93908c 100644
+--- a/poppler/TextOutputDev.cc
++++ b/poppler/TextOutputDev.cc
+@@ -173,6 +173,12 @@
  // Max distance between edge of text and edge of link border
  #define hyperlinkSlack 2
  
@@ -13,7 +29,7 @@
  //------------------------------------------------------------------------
  // TextUnderline
  //------------------------------------------------------------------------
-@@ -4220,11 +4226,37 @@ void TextSelectionSizer::visitLine (Text
+@@ -4222,11 +4228,37 @@ void TextSelectionSizer::visitLine (TextLine *line,
    PDFRectangle *rect;
    double x1, y1, x2, y2, margin;
  
@@ -56,26 +72,17 @@
  
    rect = new PDFRectangle (floor (x1 * scale), 
  			   floor (y1 * scale),
-@@ -4304,22 +4336,59 @@ void TextSelectionPainter::visitLine (Te
-   state->setFillColor(box_color);
-   out->updateFillColor(state);
+@@ -4310,19 +4341,56 @@ void TextSelectionPainter::visitLine (TextLine *line,
+ {
+   double x1, y1, x2, y2, margin;
  
 -  margin = (line->yMax - line->yMin) / 8;
 -  x1 = floor (line->edge[edge_begin]);
 -  y1 = floor (line->yMin - margin);
 -  x2 = ceil (line->edge[edge_end]);
 -  y2 = ceil (line->yMax + margin);
--
-   state->getCTM (&ctm);
--  ctm.transform(line->edge[edge_begin], line->yMin - margin, &x1, &y1);
--  ctm.transform(line->edge[edge_end], line->yMax + margin, &x2, &y2);
-+  ctm.invertTo (&ictm);
- 
--  x1 = floor (x1);
--  y1 = floor (y1);
--  x2 = ceil (x2);
--  y2 = ceil (y2);
 +  switch (line->rot) {
++  default:
 +  case 0:
 +    margin = (line->yMax - line->yMin) / 8;
 +    x1 = line->edge[edge_begin];
@@ -108,7 +115,9 @@
 +
 +  ctm.transform(x1, y1, &x1, &y1);
 +  ctm.transform(x2, y2, &x2, &y2);
-+
+ 
+-  ctm.transform(line->edge[edge_begin], line->yMin - margin, &x1, &y1);
+-  ctm.transform(line->edge[edge_end], line->yMax + margin, &x2, &y2);
 +  if (x1 < x2) {
 +    x1 = floor (x1);
 +    x2 = ceil (x2);
@@ -116,7 +125,11 @@
 +    x1 = ceil (x1);
 +    x2 = floor (x2);
 +  }
-+
+ 
+-  x1 = floor (x1);
+-  y1 = floor (y1);
+-  x2 = ceil (x2);
+-  y2 = ceil (y2);
 +  if (y1 < y2) {
 +    y1 = floor (y1);
 +    y2 = ceil (y2);
@@ -125,11 +138,9 @@
 +    y2 = floor (y2);
 +  }
  
--  ctm.invertTo (&ictm);
    ictm.transform(x1, y1, &x1, &y1);
    ictm.transform(x2, y2, &x2, &y2);
- 
-@@ -4376,17 +4445,27 @@ void TextWord::visitSelection(TextSelect
+@@ -4400,17 +4467,27 @@ void TextWord::visitSelection(TextSelectionVisitor *visitor,
  			      SelectionStyle style)
  {
    int i, begin, end;
@@ -163,7 +174,7 @@
    }
  
    /* Skip empty selection. */
-@@ -4402,30 +4481,41 @@ void TextLine::visitSelection(TextSelect
+@@ -4426,30 +4503,41 @@ void TextLine::visitSelection(TextSelectionVisitor *visitor,
    TextWord *p, *begin, *end, *current;
    int i, edge_begin, edge_end;
    PDFRectangle child_selection;
@@ -217,7 +228,7 @@
          end = p->next;
          current = p;
        }
-@@ -4437,23 +4527,42 @@ void TextLine::visitSelection(TextSelect
+@@ -4461,23 +4549,42 @@ void TextLine::visitSelection(TextSelectionVisitor *visitor,
    
    child_selection = *selection;
    if (style == selectionStyleWord) {
@@ -269,3 +280,6 @@
    }
  
    /* Skip empty selection. */
+-- 
+1.8.4.2
+

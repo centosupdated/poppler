@@ -1,20 +1,32 @@
 Summary: PDF rendering library
-Name: poppler
-Version: 0.22.5
-Release: 6%{?dist}
+Name:    poppler
+Version: 0.26.5
+Release: 5%{?dist}
 License: (GPLv2 or GPLv3) and GPLv2+ and LGPLv2+ and MIT
-Group: Development/Libraries
+Group:   Development/Libraries
 URL:     http://poppler.freedesktop.org/
-Source0: http://poppler.freedesktop.org/poppler-%{version}.tar.gz
+Source0: http://poppler.freedesktop.org/poppler-%{version}.tar.xz
 
-# https://bugzilla.redhat.com/show_bug.cgi?id=1024753
-Patch0:  poppler-0.22.5-CVE-2013-4473.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1164389
+Patch0: poppler-0.26.2-pdfdetach.patch
 
-# https://bugzilla.redhat.com/show_bug.cgi?id=1024762
-Patch1:  poppler-0.22.5-CVE-2013-4474.patch
+Patch1: poppler-0.26.2-fofitype1.patch
+Patch2: poppler-0.26.2-pdfdoc-getpage.patch
+Patch3: poppler-0.26.2-xref-getentry.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1167020
+Patch4: poppler-0.26.2-invalid-matrix.patch
+
+Patch5: poppler-0.26.5-pdfseparate.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1053616
-Patch2:  poppler-0.22.5-rotated-words-selection.patch
+Patch6: poppler-0.22.5-rotated-words-selection.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1174537
+Patch7: poppler-0.26.5-soname-bump.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1241488
+Patch8: poppler-0.26.5-pfb-headers.patch
 
 Requires: poppler-data >= 0.4.0
 BuildRequires: automake libtool
@@ -131,12 +143,15 @@ Requires: %{name}%{?_isa} = %{version}-%{release}
 
 %prep
 %setup -q
-%patch0 -p1 -b .CVE-2013-4473
-%patch1 -p1 -b .CVE-2013-4474
-%patch2 -p1 -b .rotated-word-selection
-
-iconv -f iso-8859-1 -t utf-8 < "utils/pdftohtml.1" > "utils/pdftohtml.1.utf8"
-mv "utils/pdftohtml.1.utf8" "utils/pdftohtml.1"
+%patch0 -p1 -b .pdfdetach
+%patch1 -p1 -b .fofitype1
+%patch2 -p1 -b .pdfdoc-getpage
+%patch3 -p1 -b .xref-getentry
+%patch4 -p1 -b .invalid-matrix
+%patch5 -p1 -b .pdfseparate
+%patch6 -p1 -b .rotated-word-selection
+%patch7 -p1 -b .soname-bump
+%patch8 -p1 -b .pfb-headers
 
 # hammer to nuke rpaths, recheck on new releases
 autoreconf -i -f
@@ -148,11 +163,13 @@ autoreconf -i -f
 PATH=%{_qt4_bindir}:$PATH; export PATH
 
 %configure \
+  --disable-silent-rules \
   --disable-static \
   --enable-cairo-output \
   --enable-libjpeg \
   --enable-libopenjpeg \
   --enable-poppler-qt4 \
+  --disable-poppler-qt5 \
   --enable-xpdf-headers \
   --disable-zlib \
   --enable-introspection=yes
@@ -197,7 +214,7 @@ test "$(pkg-config --modversion poppler-splash)" = "%{version}"
 %files
 %defattr(-,root,root,-)
 %doc COPYING README
-%{_libdir}/libpoppler.so.37*
+%{_libdir}/libpoppler.so.46*
 
 %files devel
 %defattr(-,root,root,-)
@@ -214,7 +231,7 @@ test "$(pkg-config --modversion poppler-splash)" = "%{version}"
 
 %files glib
 %defattr(-,root,root,-)
-%{_libdir}/libpoppler-glib.so.8*
+%{_libdir}/libpoppler-glib.so.18*
 %{_libdir}/girepository-1.0/Poppler-0.18.typelib
 
 %files glib-devel
@@ -227,7 +244,7 @@ test "$(pkg-config --modversion poppler-splash)" = "%{version}"
 
 %files qt
 %defattr(-,root,root,-)
-%{_libdir}/libpoppler-qt4.so.4*
+%{_libdir}/libpoppler-qt4.so.14*
 
 %files qt-devel
 %defattr(-,root,root,-)
@@ -237,7 +254,7 @@ test "$(pkg-config --modversion poppler-splash)" = "%{version}"
 
 %files cpp
 %defattr(-,root,root,-)
-%{_libdir}/libpoppler-cpp.so.0*
+%{_libdir}/libpoppler-cpp.so.10*
 
 %files cpp-devel
 %defattr(-,root,root,-)
@@ -256,6 +273,37 @@ test "$(pkg-config --modversion poppler-splash)" = "%{version}"
 
 
 %changelog
+* Thu Jul  9 2015 Marek Kasik <mkasik@redhat.com> - 0.26.5-5
+- Remove PFB headers from embedded Type1 fonts
+- before embedding them into a PostScript file.
+- Resolves: #1241488
+
+* Fri Apr 24 2015 Marek Kasik <mkasik@redhat.com> - 0.26.5-4
+- Bump sonames of all frontends so that they loads symbols
+- from correct libpoppler.so.* when the compat-poppler022
+- package is installed.
+- Resolves: #1174537
+
+* Wed Apr  8 2015 Marek Kasik <mkasik@redhat.com> - 0.26.5-3
+- Add missing patch
+- Resolves: #1174537
+
+* Thu Mar 26 2015 Marek Kasik <mkasik@redhat.com> - 0.26.5-2
+- Initialize x1 and y1 in TextSelectionPainter::visitLine()
+- Resolves: #1174537
+
+* Wed Mar 25 2015 Marek Kasik <mkasik@redhat.com> - 0.26.5-1
+- Update to 0.26.5
+- Remove unused patches
+- Rereview patches from fedora
+- Modify RHEL patches so that they apply
+- Disable Qt5 explicitly
+- Resolves: #1174537
+
+* Thu Mar 19 2015 Richard Hughes <rhughes@redhat.com> - 0.26.2-1
+- Update to 0.26.2
+- Resolves: #1174537
+
 * Fri Feb 14 2014 Marek Kasik <mkasik@redhat.com> - 0.22.5-6
 - Add explicit requirement of poppler to poppler-demos (RPMDiff)
 - Related: #1053616
