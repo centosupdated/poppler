@@ -1,7 +1,7 @@
 Summary: PDF rendering library
 Name:    poppler
 Version: 0.26.5
-Release: 5%{?dist}
+Release: 16%{?dist}
 License: (GPLv2 or GPLv3) and GPLv2+ and LGPLv2+ and MIT
 Group:   Development/Libraries
 URL:     http://poppler.freedesktop.org/
@@ -27,6 +27,34 @@ Patch7: poppler-0.26.5-soname-bump.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1241488
 Patch8: poppler-0.26.5-pfb-headers.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1299503
+Patch9: poppler-0.26.5-fix-creating-poppleraction.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1299500
+Patch10: poppler-0.26.5-do-not-assert-broken-document.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1299496
+Patch11: poppler-0.26.5-check-for-int-overflow.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1299490
+Patch12: poppler-0.26.5-check-GfxSeparationColorSpace-existance.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1299481
+Patch13: poppler-0.26.5-move-array-reallocation.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1299479
+Patch14: poppler-0.26.5-check-groupColorSpaceStack-existance.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1298616
+Patch15: poppler-0.26.5-show-some-non-ASCII-characters.patch
+Patch16: poppler-0.26.5-find-correct-glyph.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1299506
+Patch17: poppler-0.26.5-check-array-length.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1299492
+Patch18: poppler-0.26.5-fix-splash.patch
 
 Requires: poppler-data >= 0.4.0
 BuildRequires: automake libtool
@@ -152,6 +180,16 @@ Requires: %{name}%{?_isa} = %{version}-%{release}
 %patch6 -p1 -b .rotated-word-selection
 %patch7 -p1 -b .soname-bump
 %patch8 -p1 -b .pfb-headers
+%patch9 -p1 -b .fix-creating-poppleraction
+%patch10 -p1 -b .do-not-assert-broken-document
+%patch11 -p1 -b .check-for-int-overflow
+%patch12 -p1 -b .check-GfxSeparationColorSpace-existance
+%patch13 -p1 -b .move-array-reallocation
+%patch14 -p1 -b .check-groupColorSpaceStack-existance
+%patch15 -p1 -b .show-some-non-ASCII-characters
+%patch16 -p1 -b .find-correct-glyph
+%patch17 -p1 -b .check-array-length
+%patch18 -p1 -b .fix-splash
 
 # hammer to nuke rpaths, recheck on new releases
 autoreconf -i -f
@@ -273,6 +311,50 @@ test "$(pkg-config --modversion poppler-splash)" = "%{version}"
 
 
 %changelog
+* Wed Mar  9 2016 Martin Hatina <mhatina@redhat.com> - 0.26.5-16
+- Fix crash in Splash
+- Resolves: #1299492
+
+* Wed Mar  9 2016 Martin Hatina <mhatina@redhat.com> - 0.26.5-15
+- Check array length
+- Resolves: #1299506
+
+* Tue Mar  8 2016 Martin Hatina <mhatina@redhat.com> - 0.26.5-14
+- Show correct glyph or none instead of 'fi'
+- Resolves: #1298616
+
+* Tue Mar  8 2016 Martin Hatina <mhatina@redhat.com> - 0.26.5-13
+- Check for groupColorSpace existance
+- Resolves: #1299479
+
+* Tue Mar  8 2016 Martin Hatina <mhatina@redhat.com> - 0.26.5-12
+- Move array reallocation from visitLine to startLine
+- Resolves: #1299481
+
+* Mon Mar  7 2016 Martin Hatina <mhatina@redhat.com> - 0.26.5-11
+- Repair patch
+- Resolves: #1299490
+
+* Mon Mar  7 2016 Martin Hatina <mhatina@redhat.com> - 0.26.5-10
+- Check for GfxSeparationColorSpace existance
+- Resolves: #1299490
+
+* Mon Mar  7 2016 Martin Hatina <mhatina@redhat.com> - 0.26.5-9
+- Check for int overflow
+- Resolves: #1299496
+
+* Wed Mar  2 2016 Martin Hatina <mhatina@redhat.com> - 0.26.5-8
+- Do not assert on broken document
+- Resolves: #1299500
+
+* Tue Mar  1 2016 Martin Hatina <mhatina@redhat.com> - 0.26.5-7
+- Add missing patch
+- Resolves: #1299503
+
+* Tue Mar  1 2016 Martin Hatina <mhatina@redhat.com> - 0.26.5-6
+- Fix segfault when creating PopplerAction
+- Resolves: #1299503
+
 * Thu Jul  9 2015 Marek Kasik <mkasik@redhat.com> - 0.26.5-5
 - Remove PFB headers from embedded Type1 fonts
 - before embedding them into a PostScript file.
