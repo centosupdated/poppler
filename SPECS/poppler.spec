@@ -4,7 +4,7 @@
 Summary: PDF rendering library
 Name:    poppler
 Version: 0.66.0
-Release: 10%{?dist}
+Release: 11%{?dist}.12
 License: (GPLv2 or GPLv3) and GPLv2+ and LGPLv2+ and MIT
 URL:     http://poppler.freedesktop.org/
 Source0: http://poppler.freedesktop.org/poppler-%{version}.tar.xz
@@ -38,6 +38,46 @@ Patch8:  poppler-0.66.0-valid-embedded-file.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1649450
 Patch9:  poppler-0.66.0-valid-embedded-file-name.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1644094
+Patch10: poppler-0.66.0-tiling-patterns.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1665259
+Patch11: poppler-0.66.0-rich-media-annotation.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1665273
+Patch12: poppler-0.66.0-check-catalog-is-dict.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1646546
+Patch13: poppler-0.66.0-display-profile.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1665266
+Patch14: poppler-0.66.0-dummy-xref-entry.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1672419
+Patch15: poppler-0.66.0-negative-xref-indices.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1665263
+Patch16: poppler-0.66.0-filespec.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1683632
+Patch17: poppler-0.66.0-image-stream-getline.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1686802
+Patch18: poppler-0.66.0-coverage-values.patch
+Patch19: poppler-0.66.0-rescale-filter.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1691724
+Patch20: poppler-0.66.0-stack-overflow.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1713582
+Patch21: poppler-0.66.0-jpeg2000-component-size.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1696636
+Patch22: poppler-0.66.0-PSOutputDev-rgb.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1732340
+Patch23: poppler-0.66.0-JPXStream-length.patch
 
 BuildRequires: cmake
 BuildRequires: gettext-devel
@@ -240,6 +280,62 @@ test "$(pkg-config --modversion poppler-splash)" = "%{version}"
 %{_mandir}/man1/*
 
 %changelog
+* Wed Aug 14 2019 Marek Kasik <mkasik@redhat.com> - 0.66.0-11.el8_0.12
+- Ignore dict Length if it is broken
+- Resolves: #1741146
+
+* Wed Aug 14 2019 Marek Kasik <mkasik@redhat.com> - 0.66.0-11.el8_0.11
+- Check whether input is RGB in PSOutputDev::checkPageSlice()
+- (also when using "-optimizecolorspace" flag)
+- Resolves: #1741145
+
+* Wed Aug 14 2019 Marek Kasik <mkasik@redhat.com> - 0.66.0-11.el8_0.10
+- Fail gracefully if not all components of JPEG2000Stream
+- have the same size
+- Resolves: #1740612
+
+* Wed Jul 31 2019 Marek Kasik <mkasik@redhat.com> - 0.66.0-11.el8_0.9
+- Fix stack overflow on broken file
+- Resolves: #1717867
+
+* Wed Jul 31 2019 Marek Kasik <mkasik@redhat.com> - 0.66.0-11.el8_0.8
+- Constrain number of cycles in rescale filter
+- Compute correct coverage values for box filter
+- Resolves: #1717866
+
+* Wed Jul 31 2019 Marek Kasik <mkasik@redhat.com> - 0.66.0-11.el8_0.7
+- Fix possible crash on broken files in ImageStream::getLine()
+- Resolves: #1717803
+
+* Wed Jul 31 2019 Marek Kasik <mkasik@redhat.com> - 0.66.0-11.el8_0.6
+- Move the fileSpec.dictLookup call inside fileSpec.isDict if
+- Resolves: #1717788
+
+* Wed Jul 31 2019 Marek Kasik <mkasik@redhat.com> - 0.66.0-11.el8_0.5
+- Defend against requests for negative XRef indices
+- Resolves: #1717779
+
+* Wed Jul 31 2019 Marek Kasik <mkasik@redhat.com> - 0.66.0-11.el8_0.4
+- Do not try to parse into unallocated XRef entry
+- Resolves: #1717790
+
+* Wed Jul 31 2019 Marek Kasik <mkasik@redhat.com> - 0.66.0-11.el8_0.3
+- Avoid global display profile state becoming an uncontrolled
+- memory leak
+- Resolves: #1717776
+
+* Wed May 15 2019 Marek Kasik <mkasik@redhat.com> - 0.66.0-11.el8_0.2
+- Check Catalog from XRef for being a Dict
+- Resolves: #1690480
+
+* Wed May 15 2019 Marek Kasik <mkasik@redhat.com> - 0.66.0-11.el8_0.1
+- Do not try to construct invalid rich media annotation assets
+- Resolves: #1690478
+
+* Fri Dec 14 2018 Marek Kasik <mkasik@redhat.com> - 0.66.0-11
+- Fix tiling patterns when pattern cell is too far
+- Resolves: #1644094
+
 * Fri Nov 16 2018 Marek Kasik <mkasik@redhat.com> - 0.66.0-10
 - Check for valid file name of embedded file
 - Resolves: #1649453
