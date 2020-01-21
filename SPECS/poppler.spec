@@ -4,7 +4,7 @@
 Summary: PDF rendering library
 Name:    poppler
 Version: 0.66.0
-Release: 20%{?dist}
+Release: 26%{?dist}
 License: (GPLv2 or GPLv3) and GPLv2+ and LGPLv2+ and MIT
 URL:     http://poppler.freedesktop.org/
 Source0: http://poppler.freedesktop.org/poppler-%{version}.tar.xz
@@ -69,6 +69,18 @@ Patch19: poppler-0.66.0-rescale-filter.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1691724
 Patch20: poppler-0.66.0-stack-overflow.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1618766
+Patch21: poppler-0.66.0-nss.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1713582
+Patch22:  poppler-0.66.0-jpeg2000-component-size.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1732340
+Patch23: poppler-0.66.0-JPXStream-length.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1696636
+Patch24: poppler-0.66.0-PSOutputDev-rgb.patch
 
 BuildRequires: cmake
 BuildRequires: gettext-devel
@@ -187,6 +199,7 @@ export CC="gcc -fPIC" # hack to make the cmake call pass
   -DENABLE_LIBOPENJPEG=openjpeg2 \
   -DENABLE_XPDF_HEADERS=ON \
   -DENABLE_ZLIB=OFF \
+  -DENABLE_NSS=ON \
   ..
 unset CC
 make %{?_smp_mflags}
@@ -222,7 +235,7 @@ test "$(pkg-config --modversion poppler-splash)" = "%{version}"
 %files
 %doc README
 %license COPYING
-%{_libdir}/libpoppler.so.77*
+%{_libdir}/libpoppler.so.78*
 
 %files devel
 %{_libdir}/pkgconfig/poppler.pc
@@ -271,6 +284,32 @@ test "$(pkg-config --modversion poppler-splash)" = "%{version}"
 %{_mandir}/man1/*
 
 %changelog
+* Tue Aug 13 2019 Marek Kasik <mkasik@redhat.com> - 0.66.0-26
+- Coverity scan related fixes
+- Related: #1618766
+
+* Tue Aug 13 2019 Marek Kasik <mkasik@redhat.com> - 0.66.0-25
+- Check whether input is RGB in PSOutputDev::checkPageSlice()
+- also when using "-optimizecolorspace" flag
+- Resolves: #1697576
+
+* Fri Aug 9 2019 Marek Kasik <mkasik@redhat.com> - 0.66.0-24
+- Check whether input is RGB in PSOutputDev::checkPageSlice()
+- Resolves: #1697576
+
+* Fri Aug 9 2019 Marek Kasik <mkasik@redhat.com> - 0.66.0-23
+- Ignore dict Length if it is broken
+- Resolves: #1733027
+
+* Fri Aug 9 2019 Marek Kasik <mkasik@redhat.com> - 0.66.0-22
+- Fail gracefully if not all components of JPEG2000Stream
+- have the same size
+- Resolves: #1723505
+
+* Fri Jun 28 2019 Marek Kasik <mkasik@redhat.com> - 0.66.0-21
+- Implement crypto functions using NSS
+- Resolves: #1618766
+
 * Wed Apr 3 2019 Marek Kasik <mkasik@redhat.com> - 0.66.0-20
 - Fix stack overflow on broken file
 - Resolves: #1691887
