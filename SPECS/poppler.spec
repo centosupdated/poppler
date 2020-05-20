@@ -1,7 +1,7 @@
 Summary: PDF rendering library
 Name:    poppler
 Version: 0.26.5
-Release: 41%{?dist}
+Release: 43%{?dist}
 License: (GPLv2 or GPLv3) and GPLv2+ and LGPLv2+ and MIT
 Group:   Development/Libraries
 URL:     http://poppler.freedesktop.org/
@@ -125,6 +125,12 @@ Patch43:  poppler-0.26.5-jpeg2000-component-size.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1732340
 Patch44: poppler-0.26.5-JPXStream-length.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1753850
+Patch45: poppler-0.26.5-parser-integer-overflow.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1797453
+Patch46: poppler-0.26.5-tilingpatternfill-crash.patch
 
 Requires: poppler-data >= 0.4.0
 BuildRequires: automake libtool
@@ -286,6 +292,8 @@ Requires: %{name}%{?_isa} = %{version}-%{release}
 %patch42 -p1 -b .psoutputdev-rgb
 %patch43 -p1 -b .jpeg2000-component-size
 %patch44 -p1 -b .jpxstream-length
+%patch45 -p1 -b .parser-integer-overflow
+%patch46 -p1 -b .divide-by-zero
 
 # hammer to nuke rpaths, recheck on new releases
 autoreconf -i -f
@@ -407,6 +415,14 @@ test "$(pkg-config --modversion poppler-splash)" = "%{version}"
 
 
 %changelog
+* Wed Apr 15 2020 Marek Kasik <mkasik@redhat.com> - 0.26.5-43
+- Fix crash on broken file in tilingPatternFill()
+- Resolves: #1801340
+
+* Fri Nov 15 2019 Marek Kasik <mkasik@redhat.com> - 0.26.5-42
+- Fix potential integer overflow and check length for negative values
+- Resolves: #1757283
+
 * Tue Aug 13 2019 Marek Kasik <mkasik@redhat.com> - 0.26.5-41
 - Ignore dict Length if it is broken
 - Resolves: #1733026
