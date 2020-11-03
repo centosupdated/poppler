@@ -4,7 +4,7 @@
 Summary: PDF rendering library
 Name:    poppler
 Version: 0.66.0
-Release: 26%{?dist}
+Release: 27%{?dist}
 License: (GPLv2 or GPLv3) and GPLv2+ and LGPLv2+ and MIT
 URL:     http://poppler.freedesktop.org/
 Source0: http://poppler.freedesktop.org/poppler-%{version}.tar.xz
@@ -81,6 +81,9 @@ Patch23: poppler-0.66.0-JPXStream-length.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1696636
 Patch24: poppler-0.66.0-PSOutputDev-rgb.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1797453
+Patch25: poppler-0.66.0-tilingpatternfill-crash.patch
 
 BuildRequires: cmake
 BuildRequires: gettext-devel
@@ -284,6 +287,10 @@ test "$(pkg-config --modversion poppler-splash)" = "%{version}"
 %{_mandir}/man1/*
 
 %changelog
+* Thu Apr 16 2020 Marek Kasik <mkasik@redhat.com> - 0.66.0-27
+- Fix crash on broken file in tilingPatternFill()
+- Resolves: #1801341
+
 * Tue Aug 13 2019 Marek Kasik <mkasik@redhat.com> - 0.66.0-26
 - Coverity scan related fixes
 - Related: #1618766
