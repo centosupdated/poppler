@@ -1,7 +1,7 @@
 Summary: PDF rendering library
 Name:    poppler
 Version: 0.26.5
-Release: 43%{?dist}
+Release: 43%{?dist}.1
 License: (GPLv2 or GPLv3) and GPLv2+ and LGPLv2+ and MIT
 Group:   Development/Libraries
 URL:     http://poppler.freedesktop.org/
@@ -131,6 +131,9 @@ Patch45: poppler-0.26.5-parser-integer-overflow.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1797453
 Patch46: poppler-0.26.5-tilingpatternfill-crash.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1857678
+Patch47: poppler-0.26.5-named-dests.patch
 
 Requires: poppler-data >= 0.4.0
 BuildRequires: automake libtool
@@ -294,6 +297,7 @@ Requires: %{name}%{?_isa} = %{version}-%{release}
 %patch44 -p1 -b .jpxstream-length
 %patch45 -p1 -b .parser-integer-overflow
 %patch46 -p1 -b .divide-by-zero
+%patch47 -p1 -b .named-dests
 
 # hammer to nuke rpaths, recheck on new releases
 autoreconf -i -f
@@ -415,6 +419,10 @@ test "$(pkg-config --modversion poppler-splash)" = "%{version}"
 
 
 %changelog
+* Fri Sep 11 2020 Marek Kasik <mkasik@redhat.com> - 0.26.5-43.el7_9.1
+- Handle bytestring representation of named dests
+- Resolves: #1857678
+
 * Wed Apr 15 2020 Marek Kasik <mkasik@redhat.com> - 0.26.5-43
 - Fix crash on broken file in tilingPatternFill()
 - Resolves: #1801340
