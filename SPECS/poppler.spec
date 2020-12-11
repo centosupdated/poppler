@@ -4,7 +4,7 @@
 Summary: PDF rendering library
 Name:    poppler
 Version: 20.11.0
-Release: 1%{?dist}
+Release: 2%{?dist}
 License: (GPLv2 or GPLv3) and GPLv2+ and LGPLv2+ and MIT
 URL:     http://poppler.freedesktop.org/
 Source0: http://poppler.freedesktop.org/poppler-%{version}.tar.xz
@@ -48,7 +48,7 @@ BuildRequires: pkgconfig(Qt5Gui)
 BuildRequires: pkgconfig(Qt5Test)
 BuildRequires: pkgconfig(Qt5Widgets)
 BuildRequires: pkgconfig(Qt5Xml)
-BuildRequires: %{_bindir}/python3
+BuildRequires: python3-devel
 
 Requires: poppler-data
 
@@ -225,6 +225,10 @@ test "$(pkg-config --modversion poppler-splash)" = "%{version}"
 %{_mandir}/man1/*
 
 %changelog
+* Tue Dec 8 2020 Marek Kasik <mkasik@redhat.com> - 20.11.0-2
+- Improve python3 build dependency
+- Resolves: #1896335
+
 * Fri Nov 6 2020 Marek Kasik <mkasik@redhat.com> - 20.11.0-1
 - Rebase poppler to 20.11.0
 - Modify/remove patches as needed
