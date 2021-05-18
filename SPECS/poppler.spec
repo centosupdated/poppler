@@ -3,8 +3,8 @@
 
 Summary: PDF rendering library
 Name:    poppler
-Version: 0.66.0
-Release: 27%{?dist}
+Version: 20.11.0
+Release: 2%{?dist}
 License: (GPLv2 or GPLv3) and GPLv2+ and LGPLv2+ and MIT
 URL:     http://poppler.freedesktop.org/
 Source0: http://poppler.freedesktop.org/poppler-%{version}.tar.xz
@@ -14,76 +14,12 @@ Source1: %{name}-test-%{test_date}_%{test_sha}.tar.xz
 # https://bugzilla.redhat.com/show_bug.cgi?id=1185007
 Patch0:  poppler-0.30.0-rotated-words-selection.patch
 
-# https://bugzilla.redhat.com/show_bug.cgi?id=1580849
-Patch2:  poppler-0.62.0-python3.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1602838
-Patch3:  poppler-0.66.0-negative-object-number.patch
-
 # https://bugzilla.redhat.com/show_bug.cgi?id=1602662
 # https://bugzilla.redhat.com/show_bug.cgi?id=1638712
 Patch4:  poppler-0.66.0-covscan.patch
 
-# https://bugzilla.redhat.com/show_bug.cgi?id=1626623
-Patch5:  poppler-0.66.0-cycles-in-pdf-parsing.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1649457
-Patch6:  poppler-0.66.0-embedded-file-check.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1649435
-Patch7:  poppler-0.66.0-stream-check.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1649440
-Patch8:  poppler-0.66.0-valid-embedded-file.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1649450
-Patch9:  poppler-0.66.0-valid-embedded-file-name.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1644094
-Patch10: poppler-0.66.0-tiling-patterns.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1646546
-Patch11: poppler-0.66.0-display-profile.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1665266
-Patch12: poppler-0.66.0-dummy-xref-entry.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1672419
-Patch13: poppler-0.66.0-negative-xref-indices.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1665259
-Patch14: poppler-0.66.0-rich-media-annotation.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1665263
-Patch15: poppler-0.66.0-filespec.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1665273
-Patch16: poppler-0.66.0-check-catalog-is-dict.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1683632
-Patch17: poppler-0.66.0-image-stream-getline.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1686802
-Patch18: poppler-0.66.0-coverage-values.patch
-Patch19: poppler-0.66.0-rescale-filter.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1691724
-Patch20: poppler-0.66.0-stack-overflow.patch
-
 # https://bugzilla.redhat.com/show_bug.cgi?id=1618766
 Patch21: poppler-0.66.0-nss.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1713582
-Patch22:  poppler-0.66.0-jpeg2000-component-size.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1732340
-Patch23: poppler-0.66.0-JPXStream-length.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1696636
-Patch24: poppler-0.66.0-PSOutputDev-rgb.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1797453
-Patch25: poppler-0.66.0-tilingpatternfill-crash.patch
 
 BuildRequires: cmake
 BuildRequires: gettext-devel
@@ -112,7 +48,7 @@ BuildRequires: pkgconfig(Qt5Gui)
 BuildRequires: pkgconfig(Qt5Test)
 BuildRequires: pkgconfig(Qt5Widgets)
 BuildRequires: pkgconfig(Qt5Xml)
-BuildRequires: %{_bindir}/python3
+BuildRequires: python3-devel
 
 Requires: poppler-data
 
@@ -190,6 +126,7 @@ other formats.
 
 %prep
 %autosetup -p1 -b 1
+chmod -x poppler/CairoFontEngine.cc
 
 %build
 mkdir build
@@ -200,9 +137,10 @@ export CC="gcc -fPIC" # hack to make the cmake call pass
   -DENABLE_DCTDECODER=libjpeg \
   -DENABLE_GTK_DOC=ON \
   -DENABLE_LIBOPENJPEG=openjpeg2 \
-  -DENABLE_XPDF_HEADERS=ON \
   -DENABLE_ZLIB=OFF \
   -DENABLE_NSS=ON \
+  -DENABLE_UNSTABLE_API_ABI_HEADERS=ON \
+  -DENABLE_QT6=OFF \
   ..
 unset CC
 make %{?_smp_mflags}
@@ -236,9 +174,9 @@ test "$(pkg-config --modversion poppler-splash)" = "%{version}"
 %postun cpp -p /sbin/ldconfig
 
 %files
-%doc README
+%doc README.md
 %license COPYING
-%{_libdir}/libpoppler.so.78*
+%{_libdir}/libpoppler.so.104*
 
 %files devel
 %{_libdir}/pkgconfig/poppler.pc
@@ -287,6 +225,15 @@ test "$(pkg-config --modversion poppler-splash)" = "%{version}"
 %{_mandir}/man1/*
 
 %changelog
+* Tue Dec 8 2020 Marek Kasik <mkasik@redhat.com> - 20.11.0-2
+- Improve python3 build dependency
+- Resolves: #1896335
+
+* Fri Nov 6 2020 Marek Kasik <mkasik@redhat.com> - 20.11.0-1
+- Rebase poppler to 20.11.0
+- Modify/remove patches as needed
+- Resolves: #1644423
+
 * Thu Apr 16 2020 Marek Kasik <mkasik@redhat.com> - 0.66.0-27
 - Fix crash on broken file in tilingPatternFill()
 - Resolves: #1801341
