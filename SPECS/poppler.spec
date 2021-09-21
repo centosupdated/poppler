@@ -4,7 +4,7 @@
 Summary: PDF rendering library
 Name:    poppler
 Version: 20.11.0
-Release: 2%{?dist}
+Release: 2%{?dist}.1
 License: (GPLv2 or GPLv3) and GPLv2+ and LGPLv2+ and MIT
 URL:     http://poppler.freedesktop.org/
 Source0: http://poppler.freedesktop.org/poppler-%{version}.tar.xz
@@ -20,6 +20,9 @@ Patch4:  poppler-0.66.0-covscan.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1618766
 Patch21: poppler-0.66.0-nss.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=2002638
+Patch22: poppler-20.11.0-bad-generation.patch
 
 BuildRequires: cmake
 BuildRequires: gettext-devel
@@ -225,6 +228,10 @@ test "$(pkg-config --modversion poppler-splash)" = "%{version}"
 %{_mandir}/man1/*
 
 %changelog
+* Thu Sep 9 2021 Marek Kasik <mkasik@redhat.com> - 20.11.0-2.el8_4.1
+- Fix opening files with streams with wrong generations
+- Resolves: #2002638
+
 * Tue Dec 8 2020 Marek Kasik <mkasik@redhat.com> - 20.11.0-2
 - Improve python3 build dependency
 - Resolves: #1896335
