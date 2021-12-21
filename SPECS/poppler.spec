@@ -4,7 +4,7 @@
 Summary: PDF rendering library
 Name:    poppler
 Version: 20.11.0
-Release: 3%{?dist}
+Release: 3%{?dist}.1
 License: (GPLv2 or GPLv3) and GPLv2+ and LGPLv2+ and MIT
 URL:     http://poppler.freedesktop.org/
 Source0: http://poppler.freedesktop.org/poppler-%{version}.tar.xz
@@ -23,6 +23,9 @@ Patch21: poppler-0.66.0-nss.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1981108
 Patch22: poppler-20.11.0-check-gdatetime.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=2002691
+Patch23: poppler-20.11.0-bad-generation.patch
 
 BuildRequires: cmake
 BuildRequires: gettext-devel
@@ -228,6 +231,10 @@ test "$(pkg-config --modversion poppler-splash)" = "%{version}"
 %{_mandir}/man1/*
 
 %changelog
+* Tue Oct 19 2021 Marek Kasik <mkasik@redhat.com> - 20.11.0-3.el8_5.1
+- Fix opening files with streams with wrong generations
+- Resolves: #2002691
+
 * Wed Aug 4 2021 Marek Kasik <mkasik@redhat.com> - 20.11.0-3
 - Fix crash when processing dates of embedded files
 - Resolves: #1981108
