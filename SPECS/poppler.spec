@@ -4,7 +4,7 @@
 Summary: PDF rendering library
 Name:    poppler
 Version: 20.11.0
-Release: 4%{?dist}
+Release: 5%{?dist}
 License: (GPLv2 or GPLv3) and GPLv2+ and LGPLv2+ and MIT
 URL:     http://poppler.freedesktop.org/
 Source0: http://poppler.freedesktop.org/poppler-%{version}.tar.xz
@@ -26,6 +26,9 @@ Patch22: poppler-20.11.0-check-gdatetime.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=2002575
 Patch23: poppler-20.11.0-bad-generation.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=2087190
+Patch24: poppler-20.11.0-hints.patch
 
 BuildRequires: cmake
 BuildRequires: gettext-devel
@@ -231,6 +234,11 @@ test "$(pkg-config --modversion poppler-splash)" = "%{version}"
 %{_mandir}/man1/*
 
 %changelog
+* Fri Jun 17 2022 Marek Kasik <mkasik@redhat.com> - 20.11.0-5
+- Don't run out of file for Hints
+- Rebuild for #2096452
+- Resolves: #2090969, #2096452
+
 * Thu Sep 9 2021 Marek Kasik <mkasik@redhat.com> - 20.11.0-4
 - Fix opening files with streams with wrong generations
 - Resolves: #2002575
