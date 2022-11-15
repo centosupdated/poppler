@@ -3,7 +3,7 @@
 Summary: PDF rendering library
 Name:    poppler
 Version: 21.01.0
-Release: 12%{?dist}
+Release: 13%{?dist}
 License: (GPLv2 or GPLv3) and GPLv2+ and LGPLv2+ and MIT
 URL:     http://poppler.freedesktop.org/
 Source0: http://poppler.freedesktop.org/poppler-%{version}.tar.xz
@@ -28,6 +28,9 @@ Patch5:  poppler-21.01.0-show-annotation-text.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1967967
 Patch6:  poppler-21.01.0-covscan.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=2087190
+Patch7:  poppler-21.01.0-hints.patch
 
 BuildRequires: make
 BuildRequires: cmake
@@ -222,6 +225,11 @@ test "$(pkg-config --modversion poppler-qt5)" = "%{version}"
 %{_mandir}/man1/*
 
 %changelog
+* Fri Jun 17 2022 Marek Kasik <mkasik@redhat.com> - 21.01.0-13
+- Don't run out of file for Hints
+- Rebuild for #2096451
+- Resolves: #2090970, #2096451
+
 * Tue Aug 10 2021 Mohan Boddu <mboddu@redhat.com> - 21.01.0-12
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
