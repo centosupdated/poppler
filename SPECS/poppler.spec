@@ -3,7 +3,7 @@
 Summary: PDF rendering library
 Name:    poppler
 Version: 21.01.0
-Release: 13%{?dist}
+Release: 14%{?dist}
 License: (GPLv2 or GPLv3) and GPLv2+ and LGPLv2+ and MIT
 URL:     http://poppler.freedesktop.org/
 Source0: http://poppler.freedesktop.org/poppler-%{version}.tar.xz
@@ -31,6 +31,9 @@ Patch6:  poppler-21.01.0-covscan.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=2087190
 Patch7:  poppler-21.01.0-hints.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=2124527
+Patch8:  poppler-21.01.0-jbig-symbol-overflow.patch
 
 BuildRequires: make
 BuildRequires: cmake
@@ -225,6 +228,11 @@ test "$(pkg-config --modversion poppler-qt5)" = "%{version}"
 %{_mandir}/man1/*
 
 %changelog
+* Mon Sep 26 2022 Marek Kasik <mkasik@redhat.com> - 21.01.0-14
+- Check for overflow when computing number of symbols
+- in JBIG2 text region
+- Resolves: #2126364
+
 * Fri Jun 17 2022 Marek Kasik <mkasik@redhat.com> - 21.01.0-13
 - Don't run out of file for Hints
 - Rebuild for #2096451
